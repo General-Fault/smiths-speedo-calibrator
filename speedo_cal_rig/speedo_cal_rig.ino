@@ -211,13 +211,15 @@ void handleButtons() {
 }
 
 // ---------------- Display ----------------
+// Layout for a two-colour 128x64 OLED: rows 0-15 yellow, rows 16-63 blue.
+// Text size 1 = 8 px tall, size 2 = 16 px tall.
 void drawDisplay() {
   if (!haveDisplay) return;
   display.clearDisplay();
   display.setTextColor(SSD1306_WHITE);
-
-  // Status line: run state on the left, driver name/mode on the right
   display.setTextSize(1);
+
+  // ---- Yellow band (y 0-15): run state, driver, live speed ----
   display.setCursor(0, 0);
   if (!running && currentRpm == 0)  display.print(F("STOPPED"));
   else if (!running)                display.print(F("STOPPING"));
@@ -227,28 +229,32 @@ void drawDisplay() {
   display.print(drv.name());
   if (drv.status()[0]) { display.print(' '); display.print(drv.status()); }   // TMC: ST = StealthChop, SP = SpreadCycle
 
-  // Big MPH line
+  display.setCursor(0, 8);
+  display.print(F("Now "));
+  display.print(currentRpm, 1);
+  display.print(F(" rpm"));
+
+  // ---- Blue band (y 16-63) ----
+  // Big MPH setpoint: y 18-33
   display.setTextSize(2);
-  display.setCursor(0, 12);
+  display.setCursor(0, 18);
   display.print(field == F_MPH ? '>' : ' ');
   display.print(rpmToMph(targetRpm), 1);
   display.print(F("mph"));
 
-  // RPM and TPM
   display.setTextSize(1);
-  display.setCursor(0, 33);
+  display.setCursor(0, 36);
   display.print(field == F_RPM ? '>' : ' ');
   display.print(F("Set  "));
   display.print(targetRpm, 1);
   display.print(F(" rpm"));
 
-  display.setCursor(0, 43);
+  display.setCursor(0, 46);
   display.print(field == F_TPM ? '>' : ' ');
   display.print(F("TPM  "));
   display.print(tpm);
 
-  // Measured speed and error
-  display.setCursor(0, 55);
+  display.setCursor(0, 56);
   if (PIN_SENSOR < 0 || isnan(measuredRpm)) {
     display.print(F(" Meas  --"));
   } else {
