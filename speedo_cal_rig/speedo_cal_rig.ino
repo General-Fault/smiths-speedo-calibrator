@@ -268,7 +268,9 @@ void logSerial() {
   static uint32_t last = 0;
   if (millis() - last < 1000) return;
   last = millis();
-  Serial.print(F("run="));      Serial.print(running);
+  static const char *const fieldNames[] = { "MPH", "RPM", "TPM" };
+  Serial.print(F("mode="));     Serial.print(fieldNames[field]);
+  Serial.print(F(" run="));     Serial.print(running);
   Serial.print(F(" tpm="));     Serial.print(tpm);
   Serial.print(F(" target="));  Serial.print(targetRpm, 1);
   Serial.print(F(" rpm ("));    Serial.print(rpmToMph(targetRpm), 1);
