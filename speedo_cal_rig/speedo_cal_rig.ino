@@ -311,7 +311,8 @@ void haltWithMessage(const __FlashStringHelper *msg, bool haveDisplay) {
 // ---------------- Setup / loop ----------------
 void setup() {
   Serial.begin(115200);
-  delay(300);
+  while (!Serial && millis() < 3000) {}   // give the serial monitor up to 3 s to connect
+  Serial.println(F("Speedo calibration rig starting"));
 
 #if !defined(__IMXRT1062__)
   // Teensy 3.x: make sure the DWT cycle counter is running
@@ -337,7 +338,10 @@ void setup() {
   haveDisplay = addr && display.begin(SSD1306_SWITCHCAPVCC, addr);
   if (!haveDisplay) {
     Serial.println(F("No SSD1306 found (tried config address, 0x3C, 0x3D)"));
-  } else if (addr != OLED_I2C_ADDR) {
+  } else {
+    Serial.print(F("Display OK at 0x")); Serial.println(addr, HEX);
+  }
+  if (haveDisplay && addr != OLED_I2C_ADDR) {
     Serial.print(F("Display found at 0x")); Serial.print(addr, HEX);
     Serial.println(F(" - update OLED_I2C_ADDR in config.h"));
   }
