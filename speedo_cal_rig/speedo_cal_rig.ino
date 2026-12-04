@@ -28,6 +28,7 @@
 #include "StepperDriver.h"
 #include "A4988Driver.h"
 #include "TMC2209Driver.h"
+#include "Button.h"
 
 // ---------------- Driver instance ----------------
 #if DRIVER_TYPE == DRIVER_A4988
@@ -158,28 +159,6 @@ void updateMeasurement() {
 }
 
 // ---------------- Buttons ----------------
-struct Button {
-  int pin = -1;
-  bool state = false, raw = false;      // true = pressed
-  bool pressedEdge = false, releasedEdge = false;
-  uint32_t rawChangedAt = 0, pressedAt = 0, lastRepeat = 0;
-
-  void begin(int p) { pin = p; pinMode(pin, INPUT_PULLUP); }
-
-  void update() {
-    pressedEdge = releasedEdge = false;
-    bool r = (digitalRead(pin) == LOW);
-    uint32_t now = millis();
-    if (r != raw) { raw = r; rawChangedAt = now; }
-    if (r != state && now - rawChangedAt >= 15) {        // 15 ms debounce, non-blocking
-      state = r;
-      if (state) { pressedEdge = true; pressedAt = lastRepeat = now; }
-      else releasedEdge = true;
-    }
-  }
-  uint32_t heldMs() const { return state ? millis() - pressedAt : 0; }
-};
-
 Button btnMode, btnUp, btnDown, btnRun;
 
 void adjust(int dir, int mult) {
