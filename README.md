@@ -60,7 +60,7 @@ Other driver pins: VDD/VIO → Teensy 3.3V, logic GND → Teensy GND, VMOT/VM �
 | 19 | OLED SCL |
 | 18 | OLED SDA |
 | 17 | Speed sensor output (optional, open-collector) |
-| 16 | TMC2209 SPREAD (standalone mode, if the module has the pin; otherwise set `PIN_SPREAD = -1`) |
+| 16 | Spare. Only used for SPREAD on a TMC2209 module that has the pin (set `PIN_SPREAD = 16`); the MusRock module doesn't |
 | 3.3V | OLED VCC (or 5 V), sensor VCC, driver VDD/VIO |
 | GND | All grounds, **including the 24 V supply ground** |
 
@@ -71,6 +71,7 @@ Other driver pins: VDD/VIO → Teensy 3.3V, logic GND → Teensy GND, VMOT/VM �
 
 ### TMC2209 notes
 - Pin positions vary by brand; check the printed labels against the table above.
+- Many modules (including the MusRock one) have no SPREAD pin, so standalone mode runs in StealthChop only. If it loses torque near top speed, use UART mode, which switches to SpreadCycle above `TMC_SPREAD_ABOVE_MOTOR_RPM` in software.
 - Standalone: set ~0.55–0.6 A RMS with the VREF pot (formula depends on the module; ≈ VREF / 1.41 on BTT-style 0.11 Ω boards).
 - UART: select `DRIVER_TMC2209_UART`; current comes from `TMC_RMS_MA`. Some modules need a solder jumper to route UART to the PDN pins.
 

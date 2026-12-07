@@ -46,7 +46,8 @@ const int PIN_STEP   = 5;    // must be a PWM pin (Teensy 3.2 PWM: 3 4 5 6 9 10 
 const int PIN_DIR    = 4;
 
 // Everything else -> Teensy RIGHT edge (pins 16..23)
-const int PIN_SPREAD = 16;   // TMC2209 standalone only: HIGH = SpreadCycle. -1 if the module has no SPREAD pin.
+const int PIN_SPREAD = -1;   // TMC2209 standalone only: HIGH = SpreadCycle. The MusRock module has no SPREAD pin,
+                             // so standalone mode stays in StealthChop. Set to 16 for a module that has one.
 const int PIN_SENSOR = 17;   // once-per-rev sensor on the output shaft. -1 if not fitted.
 // I2C display: SDA = 18, SCL = 19 (default Wire pins)
 const int PIN_RUN    = 20;   // START / STOP   (buttons: each between its pin and GND, internal pull-ups)
@@ -72,7 +73,8 @@ const int   TPM_MIN = 100, TPM_MAX = 5000;
 
 // ---------------- TMC2209 options ----------------
 // Switch from StealthChop (quiet) to SpreadCycle (more torque at speed) above this MOTOR rpm.
-// Set to 0 to stay in StealthChop. Applies to both TMC2209 modes.
+// Set to 0 to stay in StealthChop. Standalone mode needs PIN_SPREAD wired for this to do anything;
+// UART mode switches over the UART instead.
 const float TMC_SPREAD_ABOVE_MOTOR_RPM = 250.0f;   // ~750 rpm at the gauge (~30 mph)
 
 // UART mode only
