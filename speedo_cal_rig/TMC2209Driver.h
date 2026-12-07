@@ -36,8 +36,11 @@ protected:
     return true;
   }
 
+  // Standalone mode can only switch chopper mode if the SPREAD pin is wired.
+  virtual bool canSwitchSpread() const { return spreadPin_ >= 0; }
+
   void onRateChange(float hz) override {
-    if (spreadAboveHz_ <= 0) return;
+    if (spreadAboveHz_ <= 0 || !canSwitchSpread()) return;
     if (!spread_ && hz > spreadAboveHz_)             setSpread(true);
     else if (spread_ && hz < spreadAboveHz_ * 0.9f)  setSpread(false);
   }
@@ -90,6 +93,8 @@ protected:
     setSpread(false);
     return true;
   }
+
+  bool canSwitchSpread() const override { return true; }   // switched over UART
 
   void setSpread(bool on) override {
     spread_ = on;
