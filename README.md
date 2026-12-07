@@ -30,24 +30,24 @@ A stepper motor spins the speedometer's input at an exact, crystal-controlled rp
 
 ## Wiring (Teensy 3.2)
 
-The driver's logic header wires straight across to the Teensy's **left edge, pins 4–11**, in order. Everything else is on the **right edge**.
+The driver's logic header wires straight across to the Teensy's **left edge, pins 11 down to 4**, in order. Everything else is on the **right edge**.
 
 ### Driver (Teensy left edge)
 
 | Teensy pin | A4988 module | TMC2209 module (BTT-style StepStick) |
 |---|---|---|
-| 4 | ENABLE | EN |
-| 5 | MS1 | MS1 |
-| 6 | MS2 | MS2 |
-| 7 | MS3 | PDN/UART: Serial3 RX3 (UART mode only; leave the firmware in standalone mode otherwise) |
-| 8 | RESET (firmware holds it high) | PDN/UART: Serial3 TX3 through a **1 kΩ resistor** (UART mode only) |
-| 9 | SLEEP (pulled up on the board; left undriven) | CLK (firmware holds it low = internal clock) |
-| 10 | STEP | STEP |
-| 11 | DIR | DIR |
+| 11 | ENABLE | EN |
+| 10 | MS1 | MS1 |
+| 9 | MS2 | MS2 |
+| 8 | MS3 | PDN/UART: Serial3 TX3 through a **1 kΩ resistor** (UART mode only) |
+| 7 | RESET (firmware holds it high) | PDN/UART: Serial3 RX3 (UART mode only) |
+| 6 | SLEEP (pulled up on the board; left undriven) | CLK (firmware holds it low = internal clock) |
+| 5 | STEP | STEP |
+| 4 | DIR | DIR |
 
 Other driver pins: VDD/VIO → Teensy 3.3V, logic GND → Teensy GND, VMOT/VM → +24 V with a 100 µF capacitor to GND, motor coils to the four motor pins.
 
-**Flash the firmware for the driver that's actually fitted** (`DRIVER_TYPE` in `config.h`). Pin 8 is driven high for the A4988 and pin 9 low for the TMC2209.
+**Flash the firmware for the driver that's actually fitted** (`DRIVER_TYPE` in `config.h`). Pin 7 is driven high for the A4988 and pin 6 low for the TMC2209. The module's two PDN/UART pins are the same signal, so TX3 and RX3 can land on either.
 
 ### Controls and display (Teensy right edge)
 
@@ -65,7 +65,7 @@ Other driver pins: VDD/VIO → Teensy 3.3V, logic GND → Teensy GND, VMOT/VM �
 | GND | All grounds, **including the 24 V supply ground** |
 
 ### A4988 notes
-- No RESET–SLEEP jumper needed: the firmware holds RESET high, and SLEEP is pulled up on the board. If your board doesn't pull SLEEP up, set `PIN_SLEEP = 9`.
+- No RESET–SLEEP jumper needed: the firmware holds RESET high, and SLEEP is pulled up on the board. If your board doesn't pull SLEEP up, set `PIN_SLEEP = 6`.
 - Current limit: `I_trip = VREF / (8 × R_sense)`. For the 0.8 A motor aim for ~0.7 A:
   R050 → 0.28 V, R068 → 0.38 V, R100 → 0.56 V.
 

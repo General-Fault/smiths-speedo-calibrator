@@ -13,35 +13,37 @@
 #define DRIVER_TYPE DRIVER_A4988   // <-- change this when the TMC2209 arrives
 
 // ---------------- Pins (Teensy 3.2) ----------------
-// Driver header -> Teensy LEFT edge, pins 4..11, wired straight across in order.
+// Driver header -> Teensy LEFT edge, pins 11..4, wired straight across in order.
 // The StepStick header order (EN, MS1, MS2, MS3/PDN, RESET/PDN, SLEEP/CLK, STEP, DIR)
-// lines up one-to-one with Teensy pins 4..11:
+// lines up one-to-one with Teensy pins 11 down to 4 (easy breadboard wiring):
 //
 //   Teensy | A4988 module | TMC2209 module (BTT-style)
 //   -------+--------------+---------------------------------------------
-//      4   | ENABLE       | EN
-//      5   | MS1          | MS1
-//      6   | MS2          | MS2
-//      7   | MS3          | PDN/UART  (Serial3 RX3, UART mode only)
-//      8   | RESET (high) | PDN/UART  (Serial3 TX3 via 1k, UART mode only)
-//      9   | SLEEP        | CLK (held LOW = internal clock)
-//     10   | STEP         | STEP      (pin 10 is PWM-capable)
-//     11   | DIR          | DIR
+//     11   | ENABLE       | EN
+//     10   | MS1          | MS1
+//      9   | MS2          | MS2
+//      8   | MS3          | PDN/UART  (Serial3 TX3 via 1k, UART mode only)
+//      7   | RESET (high) | PDN/UART  (Serial3 RX3, UART mode only)
+//      6   | SLEEP        | CLK (held LOW = internal clock)
+//      5   | STEP         | STEP      (pin 5 is PWM-capable)
+//      4   | DIR          | DIR
 //
+// Both PDN/UART pins on the module are the same signal, so TX3 (with its 1k resistor)
+// and RX3 can land on either one.
 // For the A4988 the firmware drives RESET high, so no RESET-SLEEP jumper is needed. SLEEP is
-// pulled high on Pololu-style A4988 boards, so pin 9 is left undriven in A4988 mode: some
-// TMC2209 modules ground CLK on the board, and driving pin 9 high into that would short it.
+// pulled high on Pololu-style A4988 boards, so pin 6 is left undriven in A4988 mode: some
+// TMC2209 modules ground CLK on the board, and driving pin 6 high into that would short it.
 // For the TMC2209, pins 7/8 are left floating in standalone mode and become UART in UART mode.
 // Flash firmware built for the driver that is actually fitted.
-const int PIN_EN     = 4;    // driver EN (active LOW). -1 if EN is hard-wired low.
-const int PIN_MS1    = 5;    // -1 = hard-wired on the module (then MICROSTEPS must match the wiring)
-const int PIN_MS2    = 6;
-const int PIN_MS3    = 7;    // A4988 only
-const int PIN_RESET  = 8;    // A4988 only: held HIGH
-const int PIN_SLEEP  = -1;   // A4988 only: set to 9 (held HIGH) only if your A4988 board does NOT pull SLEEP up
-const int PIN_CLK    = 9;    // TMC2209 only: held LOW (internal clock). -1 to leave untouched.
-const int PIN_STEP   = 10;   // must be a PWM pin (Teensy 3.2 PWM: 3 4 5 6 9 10 20 21 22 23 25 32)
-const int PIN_DIR    = 11;
+const int PIN_EN     = 11;   // driver EN (active LOW). -1 if EN is hard-wired low.
+const int PIN_MS1    = 10;   // -1 = hard-wired on the module (then MICROSTEPS must match the wiring)
+const int PIN_MS2    = 9;
+const int PIN_MS3    = 8;    // A4988 only
+const int PIN_RESET  = 7;    // A4988 only: held HIGH
+const int PIN_SLEEP  = -1;   // A4988 only: set to 6 (held HIGH) only if your A4988 board does NOT pull SLEEP up
+const int PIN_CLK    = 6;    // TMC2209 only: held LOW (internal clock). -1 to leave untouched.
+const int PIN_STEP   = 5;    // must be a PWM pin (Teensy 3.2 PWM: 3 4 5 6 9 10 20 21 22 23 25 32)
+const int PIN_DIR    = 4;
 
 // Everything else -> Teensy RIGHT edge (pins 16..23)
 const int PIN_SPREAD = 16;   // TMC2209 standalone only: HIGH = SpreadCycle. -1 if the module has no SPREAD pin.
@@ -77,7 +79,7 @@ const float TMC_SPREAD_ABOVE_MOTOR_RPM = 250.0f;   // ~750 rpm at the gauge (~30
 #if defined(__IMXRT1062__)
   #define TMC_SERIAL Serial2              // Teensy 4.x: RX2 = pin 7, TX2 = pin 8
 #else
-  #define TMC_SERIAL Serial3              // Teensy 3.2: RX3 = pin 7, TX3 = pin 8 (lines up with the PDN pins)
+  #define TMC_SERIAL Serial3              // Teensy 3.2: RX3 = pin 7, TX3 = pin 8 (both land on the PDN pins)
 #endif
 const float    TMC_RSENSE   = 0.11f;      // sense resistor on the module (BTT/FYSETC modules: 0.11 ohm)
 const uint8_t  TMC_ADDRESS  = 0;          // set by MS1/MS2 on the module in UART mode (both low = 0)

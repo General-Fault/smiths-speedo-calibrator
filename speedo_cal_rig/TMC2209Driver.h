@@ -57,7 +57,8 @@ protected:
 //  Current, microsteps and chopper mode are set in software; the VREF
 //  pot and MS pins are ignored (MS1/MS2 become the UART address).
 //  Wiring: TX -> 1k resistor -> PDN_UART;  RX -> PDN_UART directly.
-//  With the default pins that's Teensy 8 (TX3) -> 1k -> PDN, Teensy 7 (RX3) -> PDN.
+//  With the default pins that's Teensy 8 (TX3) -> 1k -> PDN, Teensy 7 (RX3) -> PDN
+//  (the module's two PDN/UART header pins are the same net).
 // ---------------------------------------------------------------------
 #if DRIVER_TYPE == DRIVER_TMC2209_UART
 #include <TMCStepper.h>
