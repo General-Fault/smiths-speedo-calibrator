@@ -6,14 +6,15 @@
 //  TMC2209, standalone mode.
 //  Microsteps from MS1/MS2, current from the VREF pot, chopper mode from
 //  the SPREAD pin (LOW = StealthChop, HIGH = SpreadCycle).
+//  CLK is held LOW so the chip uses its internal clock. PDN/UART is left alone.
 //  Switches to SpreadCycle above spreadAboveHz (with 10% hysteresis).
 // ---------------------------------------------------------------------
 class TMC2209Driver : public StepDirDriver {
 public:
-  TMC2209Driver(int stepPin, int dirPin, int enPin, int ms1, int ms2, int spreadPin,
+  TMC2209Driver(int stepPin, int dirPin, int enPin, int ms1, int ms2, int spreadPin, int clkPin,
                 uint16_t microsteps, float spreadAboveHz)
     : StepDirDriver(stepPin, dirPin, enPin, microsteps),
-      ms1_(ms1), ms2_(ms2), spreadPin_(spreadPin), spreadAboveHz_(spreadAboveHz) {}
+      ms1_(ms1), ms2_(ms2), spreadPin_(spreadPin), clkPin_(clkPin), spreadAboveHz_(spreadAboveHz) {}
 
   const char *name() const override { return "TMC2209"; }
   const char *status() const override { return spread_ ? "SP" : "ST"; }
@@ -28,6 +29,7 @@ protected:
       case 16: m1 = 1; m2 = 1; break;
       default: return false;
     }
+    setPin(clkPin_, false);         // internal clock
     setPin(ms1_, m1);
     setPin(ms2_, m2);
     setSpread(false);
@@ -45,7 +47,7 @@ protected:
     setPin(spreadPin_, on);
   }
 
-  int ms1_, ms2_, spreadPin_;
+  int ms1_, ms2_, spreadPin_, clkPin_;
   float spreadAboveHz_;
   bool spread_ = false;
 };
@@ -55,21 +57,23 @@ protected:
 //  Current, microsteps and chopper mode are set in software; the VREF
 //  pot and MS pins are ignored (MS1/MS2 become the UART address).
 //  Wiring: TX -> 1k resistor -> PDN_UART;  RX -> PDN_UART directly.
+//  With the default pins that's Teensy 8 (TX3) -> 1k -> PDN, Teensy 7 (RX3) -> PDN.
 // ---------------------------------------------------------------------
 #if DRIVER_TYPE == DRIVER_TMC2209_UART
 #include <TMCStepper.h>
 
 class TMC2209UartDriver : public TMC2209Driver {
 public:
-  TMC2209UartDriver(int stepPin, int dirPin, int enPin, HardwareSerial &port, float rsense,
+  TMC2209UartDriver(int stepPin, int dirPin, int enPin, int clkPin, HardwareSerial &port, float rsense,
                     uint8_t address, uint16_t rmsMilliamps, uint16_t microsteps, float spreadAboveHz)
-    : TMC2209Driver(stepPin, dirPin, enPin, -1, -1, -1, microsteps, spreadAboveHz),
+    : TMC2209Driver(stepPin, dirPin, enPin, -1, -1, -1, clkPin, microsteps, spreadAboveHz),
       port_(port), tmc_(&port, rsense, address), rmsMilliamps_(rmsMilliamps) {}
 
   const char *name() const override { return "TMC2209U"; }
 
 protected:
   bool configure() override {
+    setPin(clkPin_, false);          // internal clock
     port_.begin(115200);
     delay(10);
     tmc_.begin();

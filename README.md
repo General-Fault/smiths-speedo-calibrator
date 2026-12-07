@@ -30,33 +30,49 @@ A stepper motor spins the speedometer's input at an exact, crystal-controlled rp
 
 ## Wiring (Teensy 3.2)
 
+The driver's logic header wires straight across to the Teensy's **left edge, pins 4–11**, in order. Everything else is on the **right edge**.
+
+### Driver (Teensy left edge)
+
+| Teensy pin | A4988 module | TMC2209 module (BTT-style StepStick) |
+|---|---|---|
+| 4 | ENABLE | EN |
+| 5 | MS1 | MS1 |
+| 6 | MS2 | MS2 |
+| 7 | MS3 | PDN/UART: Serial3 RX3 (UART mode only; leave the firmware in standalone mode otherwise) |
+| 8 | RESET (firmware holds it high) | PDN/UART: Serial3 TX3 through a **1 kΩ resistor** (UART mode only) |
+| 9 | SLEEP (pulled up on the board; left undriven) | CLK (firmware holds it low = internal clock) |
+| 10 | STEP | STEP |
+| 11 | DIR | DIR |
+
+Other driver pins: VDD/VIO → Teensy 3.3V, logic GND → Teensy GND, VMOT/VM → +24 V with a 100 µF capacitor to GND, motor coils to the four motor pins.
+
+**Flash the firmware for the driver that's actually fitted** (`DRIVER_TYPE` in `config.h`). Pin 8 is driven high for the A4988 and pin 9 low for the TMC2209.
+
+### Controls and display (Teensy right edge)
+
 | Teensy pin | Connects to |
 |---|---|
-| 2 | Driver EN (active low) |
-| 3 | Driver STEP (must be a PWM pin) |
-| 4 | Driver DIR |
-| 5 | MODE button → GND |
-| 6 | UP button → GND |
-| 7 | DOWN button → GND |
-| 8 | START/STOP button → GND |
-| 9 | Speed sensor output (optional) |
-| 14 / 15 / 16 | Driver MS1 / MS2 / MS3 (MS3 is A4988 only) |
-| 17 | TMC2209 SPREAD (standalone mode only) |
-| 18 / 19 | OLED SDA / SCL |
-| 0 / 1 | TMC2209 UART (UART mode only): TX → 1 kΩ → PDN_UART, RX → PDN_UART |
-| 3.3V | Driver logic VDD/VIO, sensor, OLED (or power the OLED from 5 V) |
+| 23 | MODE button → GND |
+| 22 | UP button → GND |
+| 21 | DOWN button → GND |
+| 20 | START/STOP button → GND |
+| 19 | OLED SCL |
+| 18 | OLED SDA |
+| 17 | Speed sensor output (optional, open-collector) |
+| 16 | TMC2209 SPREAD (standalone mode, if the module has the pin; otherwise set `PIN_SPREAD = -1`) |
+| 3.3V | OLED VCC (or 5 V), sensor VCC, driver VDD/VIO |
 | GND | All grounds, **including the 24 V supply ground** |
 
 ### A4988 notes
-- Link **RESET to SLEEP** or the outputs never turn on.
+- No RESET–SLEEP jumper needed: the firmware holds RESET high, and SLEEP is pulled up on the board. If your board doesn't pull SLEEP up, set `PIN_SLEEP = 9`.
 - Current limit: `I_trip = VREF / (8 × R_sense)`. For the 0.8 A motor aim for ~0.7 A:
   R050 → 0.28 V, R068 → 0.38 V, R100 → 0.56 V.
 
 ### TMC2209 notes
-- **Remove the RESET–SLEEP link** before fitting a TMC2209 in the same socket.
-- Pin positions vary by brand; wire by the printed labels.
-- Standalone: set ~0.55–0.6 A RMS with the VREF pot (formula depends on the module).
-- UART: current comes from `TMC_RMS_MA` in `config.h`; some modules need a solder jumper to route UART to PDN_UART.
+- Pin positions vary by brand; check the printed labels against the table above.
+- Standalone: set ~0.55–0.6 A RMS with the VREF pot (formula depends on the module; ≈ VREF / 1.41 on BTT-style 0.11 Ω boards).
+- UART: select `DRIVER_TMC2209_UART`; current comes from `TMC_RMS_MA`. Some modules need a solder jumper to route UART to the PDN pins.
 
 ### Motor
 - Coil pairs read ~6.2 Ω; one pair to 1A/1B, the other to 2A/2B.
