@@ -69,6 +69,8 @@ const float SENSOR_PULSES_PER_REV = 1.0f;
 // ---------------- Limits ----------------
 const float MAX_MOTOR_RPM    = 700.0f;   // ~85 mph at 1472 TPM; refine with the stall test (use ~75% of stall speed)
 const float RAMP_RPM_PER_SEC = 400.0f;   // output-shaft acceleration / deceleration
+const uint32_t ENABLE_SETTLE_MS = 250;   // hold the motor energized at standstill this long before ramping
+                                         // (lets the current settle and gives TMC2209 StealthChop its standstill tuning)
 const int   TPM_MIN = 100, TPM_MAX = 5000;
 
 // ---------------- TMC2209 options ----------------

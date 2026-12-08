@@ -104,12 +104,23 @@ float outputRpmToStepHz(float outRpm) {
 // ---------------- Ramp ----------------
 void updateRamp() {
   static uint32_t last = micros();
+  static bool driverOn = false;
+  static uint32_t enabledAtMs = 0;
+
   uint32_t now = micros();
   float dt = (now - last) * 1e-6f;
   if (dt < 0.005f) return;          // update at most every 5 ms
   last = now;
 
-  float goal = running ? targetRpm : 0.0f;
+  // Driver enable: on while running or still ramping down, off when fully stopped (motor stays cool).
+  bool wantOn = running || currentRpm > 0;
+  if (wantOn && !driverOn) { drv.enable(true); driverOn = true; enabledAtMs = millis(); }
+  else if (!wantOn && driverOn) { drv.enable(false); driverOn = false; }
+
+  // After enabling, hold at standstill briefly before the first step.
+  bool settling = driverOn && currentRpm == 0 && (millis() - enabledAtMs) < ENABLE_SETTLE_MS;
+
+  float goal = (running && !settling) ? targetRpm : 0.0f;
   float maxDelta = RAMP_RPM_PER_SEC * dt;
   float prev = currentRpm;
   if (currentRpm < goal)      currentRpm = min(currentRpm + maxDelta, goal);
@@ -119,7 +130,6 @@ void updateRamp() {
     stepHz = outputRpmToStepHz(currentRpm);
     drv.setStepRate(stepHz);
   }
-  drv.enable(running || currentRpm > 0);   // off when fully stopped (motor stays cool)
 }
 
 // ---------------- Speed sensor ----------------
