@@ -81,7 +81,20 @@ protected:
     port_.begin(115200);
     delay(10);
     tmc_.begin();
-    if (tmc_.test_connection() != 0) return false;   // no reply on UART
+    // Retry for ~3 s: the chip's UART only works once VM (motor supply) is on.
+    uint8_t result = 0xFF;
+    for (int attempt = 0; attempt < 30; attempt++) {
+      result = tmc_.test_connection();   // 0 = OK, 1 = no reply (line reads all 1s), 2 = line stuck low
+      if (result == 0) break;
+      delay(100);
+    }
+    Serial.print(F("TMC2209 UART test_connection: "));
+    Serial.print(result);
+    if (result == 0)      Serial.println(F(" (OK)"));
+    else if (result == 1) Serial.println(F(" (no reply: VM off, UART jumper open, or TX/RX not on PDN)"));
+    else if (result == 2) Serial.println(F(" (line stuck low: check wiring/short on PDN)"));
+    else                  Serial.println();
+    if (result != 0) return false;
     tmc_.pdn_disable(true);          // PDN_UART pin is used for UART
     tmc_.I_scale_analog(false);      // current from register, not VREF
     tmc_.mstep_reg_select(true);     // microsteps from register, not MS pins
