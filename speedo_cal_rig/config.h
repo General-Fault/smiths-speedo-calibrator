@@ -10,7 +10,7 @@
 #define DRIVER_TMC2209_UART  3   // TMC2209 over UART: current, microsteps and chopper mode set in software
                                  // (needs the TMCStepper library from the Library Manager)
 
-#define DRIVER_TYPE DRIVER_TMC2209   // MusRock TMC2209 module, standalone mode
+#define DRIVER_TYPE DRIVER_A4988   // A4988 module (MusRock TMC2209 has no usable UART and its pot only reaches ~0.1 A)
 
 // ---------------- Pins (Teensy 3.2) ----------------
 // Driver header -> Teensy LEFT edge, pins 11..4, wired straight across in order.
