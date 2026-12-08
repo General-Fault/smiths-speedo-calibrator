@@ -48,7 +48,7 @@ const int PIN_DIR    = 4;
 // Everything else -> Teensy RIGHT edge (pins 16..23)
 const int PIN_SPREAD = -1;   // TMC2209 standalone only: HIGH = SpreadCycle. The MusRock module has no SPREAD pin,
                              // so standalone mode stays in StealthChop. Set to 16 for a module that has one.
-const int PIN_SENSOR = 17;   // once-per-rev sensor on the output shaft. -1 if not fitted.
+const int PIN_SENSOR = -1;   // once-per-rev sensor on the output shaft: set to 17 once it is wired. -1 = not fitted.
 // I2C display: SDA = 18, SCL = 19 (default Wire pins)
 const int PIN_RUN    = 20;   // START / STOP   (buttons: each between its pin and GND, internal pull-ups)
 const int PIN_DOWN   = 21;
