@@ -10,7 +10,7 @@
 #define DRIVER_TMC2209_UART  3   // TMC2209 over UART: current, microsteps and chopper mode set in software
                                  // (needs the TMCStepper library from the Library Manager)
 
-#define DRIVER_TYPE DRIVER_TMC2209   // generic purple TMC2209 (MusRock), standalone mode; current set by VREF pot
+#define DRIVER_TYPE DRIVER_TMC2209_UART   // generic purple TMC2209 over UART (needs the TMCStepper library)
 
 // ---------------- Pins (Teensy 3.2) ----------------
 // Driver header -> Teensy LEFT edge, pins 11..4, wired straight across in order.
